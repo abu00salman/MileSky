@@ -76,7 +76,7 @@ test("assistant answers in rules mode, grounded in a search", async ({ page }) =
 });
 
 test("static pages and status render", async ({ page }) => {
-  for (const p of ["/ar/explore", "/ar/calculator", "/ar/help", "/ar/privacy", "/ar/terms", "/ar/status", "/en/settings"]) {
+  for (const p of ["/ar/explore", "/ar/calculator", "/ar/help", "/ar/privacy", "/ar/terms", "/ar/status", "/en/settings", "/ar/forgot-password", "/en/reset-password"]) {
     const res = await page.goto(p);
     expect(res?.status(), p).toBe(200);
     await expect(page.locator("h1").first()).toBeVisible();

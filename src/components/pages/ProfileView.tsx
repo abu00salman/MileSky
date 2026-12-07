@@ -170,7 +170,10 @@ export function ProfileView() {
   const { t } = useI18n();
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <h1 className="text-2xl font-bold sm:text-3xl">{t.profile.title}</h1>
+      <header>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t.profile.title}</h1>
+        <p className="text-muted">{t.profile.subtitle}</p>
+      </header>
       <AuthGate>
         <ProfileInner />
       </AuthGate>

@@ -481,7 +481,10 @@ export function AdminView() {
   };
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold sm:text-3xl">{t.admin.title}</h1>
+      <header>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t.admin.title}</h1>
+        <p className="text-muted">{t.admin.subtitle}</p>
+      </header>
       <AuthGate admin>
         <div role="tablist" aria-label={t.admin.title} className="flex gap-2 overflow-x-auto pb-1">
           {TABS.map((k) => (

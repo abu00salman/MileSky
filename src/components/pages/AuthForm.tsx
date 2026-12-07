@@ -112,6 +112,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             </span>
           </label>
         )}
+        {mode === "login" && (
+          <p className="text-end text-sm">
+            <Link className="link" href={`/${locale}/forgot-password`}>
+              {t.auth.forgot}
+            </Link>
+          </p>
+        )}
         <button className="btn btn-primary w-full" type="submit" disabled={busy || (mode === "register" && !consent)}>
           {mode === "login" ? t.auth.submitLogin : t.auth.submitRegister}
         </button>

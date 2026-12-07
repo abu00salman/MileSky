@@ -5,6 +5,7 @@
 import type { AppContext } from "@/lib/context";
 import { all, run } from "@/lib/db/util";
 import { purgeExpiredSessions } from "@/lib/auth/session";
+import { purgePasswordResets } from "@/lib/auth/reset";
 import { checkWatch, dispatchDueWatches } from "@/lib/radar/radar";
 import { expiryReminders } from "@/lib/wallet/wallet";
 import { getProgram } from "@/lib/domain/programs";
@@ -31,6 +32,7 @@ export async function runDailyMaintenance(app: AppContext) {
   if (!app.db) return { skipped: "no_db" as const };
   const now = app.now();
   await purgeExpiredSessions(app.db, now);
+  await purgePasswordResets(app.db, now);
   const searchCutoff = new Date(now.getTime() - SEARCH_LOG_RETENTION_DAYS * 86_400_000).toISOString();
   await run(app.db, "DELETE FROM search_log WHERE created_at < ?", searchCutoff);
   const auditCutoff = new Date(now.getTime() - AUDIT_LOG_RETENTION_DAYS * 86_400_000).toISOString();

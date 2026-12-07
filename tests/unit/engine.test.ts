@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { AwardOffer, SearchQuery } from "@/lib/domain/schema";
+import type { AwardOffer, SearchQuery, SearchResponse } from "@/lib/domain/schema";
+import { forClient, trimOffers } from "@/lib/engine/trim";
 import { buildCalendar, filterOffers, resolveDestination, runSearch, sortOffers, valueScore, type EngineDeps } from "@/lib/engine/search";
 import { defaultSettings } from "@/lib/settings";
 import { MemoryKV } from "@/lib/infra/kv";
@@ -191,5 +192,25 @@ describe("buildCalendar", () => {
     expect(days.map((d) => d.status)).toEqual(["available", "limited", "none"]);
     expect(days[0]).toMatchObject({ minMiles: 70000, seats: 6 });
     expect(buildCalendar([], "2027-01-01", "2027-01-01", false)[0]!.status).toBe("unknown");
+  });
+});
+
+
+describe("result trimming for the browser", () => {
+  const mk = (i: number, date: string, program: string, miles: number | null): AwardOffer =>
+    ({ id: `o${i}`, program, airlines: [], origin: "RUH", destination: "LHR", date, cabin: "business", milesCost: miles, taxes: null, seatsRemaining: null, direct: null, stops: null, durationMinutes: null, departsAt: null, arrivesAt: null, flightNumbers: null, segments: null, bookingUrl: null, source: { provider: "x", label: "x", isDemo: false }, lastUpdated: null, detailRef: null }) as AwardOffer;
+
+  it("keeps the top N plus the best offer of every day and program", () => {
+    const sorted = [mk(1, "2027-01-01", "alfursan", 50_000), mk(2, "2027-01-01", "alfursan", 60_000), mk(3, "2027-01-02", "skywards", 90_000), mk(4, "2027-01-03", "alfursan", 99_000)];
+    expect(trimOffers(sorted, 1).map((o) => o.id)).toEqual(["o1", "o3", "o4"]);
+    expect(trimOffers(sorted, 10)).toBe(sorted);
+  });
+
+  it("computes the calendar over the full set and reports totals", () => {
+    const outbound = Array.from({ length: 5 }, (_, i) => mk(i, `2027-01-0${i + 1}`, "alfursan", 50_000 + i));
+    const res = { query: { startDate: "2027-01-01", endDate: "2027-01-05", passengers: 1 }, outbound, inbound: [], providers: [{ state: "ok" }], hasLiveData: true, generatedAt: "" } as unknown as SearchResponse;
+    const c = forClient(res, 2);
+    expect(c.totals).toEqual({ outbound: 5, inbound: 0 });
+    expect(c.calendar!.filter((d) => d.status !== "none")).toHaveLength(5);
   });
 });

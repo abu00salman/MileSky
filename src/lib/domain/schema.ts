@@ -4,6 +4,7 @@
  * Every provider maps its raw data into these shapes. RULE: a value the source did not give is
  * `null` (Unknown) — never 0, never a guess. The UI renders `null` as "Unknown / غير معروف".
  */
+import type { CalendarDay } from "@/lib/engine/calendar";
 import { z } from "zod";
 
 import { CABINS, type Cabin, type Region, type SortKey } from "./constants";
@@ -144,4 +145,9 @@ export interface SearchResponse {
   /** true when at least one provider returned real (non-demo) data successfully. */
   hasLiveData: boolean;
   generatedAt: string;
+  /** Set by /api/v1/search: counts before trimming the lists sent to the browser. */
+  totals?: { outbound: number; inbound: number };
+  truncated?: boolean;
+  /** Set by /api/v1/search: outbound seat calendar computed over the full (untrimmed) result set. */
+  calendar?: CalendarDay[];
 }

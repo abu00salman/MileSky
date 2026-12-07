@@ -9,14 +9,13 @@ import { api, ClientApiError } from "@/lib/client/api";
 import type { AwardOffer, SearchResponse, SortKey } from "@/lib/domain/schema";
 import { SORTS } from "@/lib/domain/constants";
 import { useMeta } from "@/components/useMeta";
-import { buildCalendar } from "@/lib/engine/calendar";
 import { getProgram } from "@/lib/domain/programs";
 import { fmt, formatDate } from "@/lib/i18n/format";
 import { milesText, moneyText } from "@/components/format";
 import { CalendarGrid, CalendarLegend, EmptyState, InfoNote, NoSourceState, OfferCard, OfferSkeleton, ProviderStatus, ProgramBadge } from "./Results";
 import { IconBell, IconBookmark, IconShare } from "@/components/ui/icons";
 
-const PAGE = 20;
+const PAGE = 10;
 
 /** Keep the last results in sessionStorage so the details page can show the offer summary. */
 function rememberOffers(offers: AwardOffer[]) {
@@ -166,7 +165,8 @@ export function SearchView() {
   const offers = (tab === "outbound" ? data?.outbound : data?.inbound) ?? [];
   const visible = day ? offers.filter((o) => o.date === day) : offers;
   const noSource = data && !data.providers.some((p) => p.state === "ok");
-  const calendar = data && tab === "outbound" ? buildCalendar(data.outbound, data.query.startDate, data.query.endDate, !noSource, data.query.passengers) : null;
+  // Computed by the server over the full result set (the offer lists may be trimmed).
+  const calendar = data && tab === "outbound" ? (data.calendar ?? null) : null;
   const sort = (sp.get("sort") as SortKey) ?? "miles";
   const dest = data?.query.destination;
   const destLabel = !dest
@@ -230,7 +230,7 @@ export function SearchView() {
       {editing && <SearchForm key={qs} initial={initial} compact onSubmitted={() => setEditing(false)} />}
 
       <div aria-live="polite" className="sr-only">
-        {loading ? t.results.loadingTitle : data ? fmt(t.results.count, { n: offers.length }) : ""}
+        {loading ? t.results.loadingTitle : data ? fmt(t.results.count, { n: data.totals?.[tab] ?? offers.length }) : ""}
       </div>
       {toast && (
         <div role="status" className="fixed inset-x-0 bottom-24 z-50 mx-auto w-fit rounded-full bg-[var(--color-navy)] px-5 py-2.5 text-sm text-white shadow-lg md:bottom-8">
@@ -267,7 +267,7 @@ export function SearchView() {
                 <div role="tablist" className="flex gap-2">
                   {(["outbound", "inbound"] as const).map((k) => (
                     <button key={k} role="tab" aria-selected={tab === k} className="chip" data-active={tab === k} onClick={() => setTab(k)}>
-                      {t.results[k]} ({(k === "outbound" ? data.outbound : data.inbound).length})
+                      {t.results[k]} ({data.totals?.[k] ?? (k === "outbound" ? data.outbound : data.inbound).length})
                     </button>
                   ))}
                 </div>
@@ -286,6 +286,10 @@ export function SearchView() {
               )}
 
               {tab === "outbound" && <ProgramComparison offers={data.outbound} />}
+
+              {data.truncated && !day && (
+                <InfoNote>{fmt(t.results.truncated, { n: (tab === "outbound" ? data.outbound : data.inbound).length, total: data.totals?.[tab] ?? 0 })}</InfoNote>
+              )}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold">
