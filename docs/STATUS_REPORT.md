@@ -71,10 +71,37 @@ Legend: ✅ done and verified · 🟡 done, needs credentials/approval to verify
 
 Median of 3 runs per page. Desktop preset: 100/100/100/100 on home, search, explore and calendar.
 
-LIGHTHOUSE_TABLE
+| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS | Runs |
+|---|---|---|---|---|---|---|---|---|
+| `/ar` | 98 | 100 | 100 | 100 | 1.3 s | 164 ms | 0.003 | 3 |
+| `/en` | 98 | 100 | 100 | 100 | 1.1 s | 145 ms | 0.001 | 3 |
+| `/ar/search` JED→LHR, business | 94 | 100 | 100 | 100 | 1.1 s | 281 ms | 0.001 | 3 |
+| `/en/search` RUH→Europe | 97 | 100 | 100 | 100 | 0.9 s | 194 ms | 0.036 | 3 |
+| `/ar/search` RUH→anywhere | 96 | 100 | 100 | 100 | 1.1 s | 221 ms | 0.000 | 3 |
+| `/ar/flight` (offer details) | 90 | 100 | 100 | 100 | 1.1 s | 407 ms | 0.000 | 3 |
+| `/ar/explore` | 99 | 100 | 100 | 100 | 1.1 s | 122 ms | 0.001 | 3 |
+| `/ar/calendar` | 95 | 100 | 100 | 100 | 1.1 s | 263 ms | 0.000 | 3 |
+| `/ar/radar` | 98 | 100 | 100 | 100 | 1.1 s | 167 ms | 0.001 | 3 |
+| `/ar/wallet` | 98 | 100 | 100 | 100 | 1.1 s | 147 ms | 0.008 | 3 |
+| `/ar/calculator` | 93 | 100 | 100 | 100 | 1.1 s | 305 ms | 0.005 | 3 |
+| `/ar/assistant` | 97 | 100 | 100 | 100 | 1.1 s | 209 ms | 0.005 | 3 |
+| `/ar/profile` | 98 | 100 | 100 | 66 | 1.1 s | 169 ms | 0.000 | 3 |
+| `/ar/settings` | 98 | 100 | 100 | 100 | 1.1 s | 177 ms | 0.017 | 3 |
+| `/ar/help` | 98 | 100 | 100 | 100 | 1.1 s | 168 ms | 0.001 | 3 |
+| `/ar/privacy` | 98 | 100 | 100 | 100 | 1.1 s | 157 ms | 0.001 | 3 |
+| `/ar/terms` | 98 | 100 | 100 | 100 | 1.1 s | 159 ms | 0.001 | 3 |
+| `/ar/status` | 96 | 100 | 100 | 100 | 1.1 s | 223 ms | 0.001 | 3 |
+| `/ar/login` | 95 | 100 | 100 | 100 | 1.1 s | 273 ms | 0.000 | 3 |
+| `/ar/register` | 98 | 100 | 100 | 100 | 1.1 s | 146 ms | 0.001 | 3 |
+| `/ar/forgot-password` | 97 | 100 | 100 | 100 | 1.1 s | 183 ms | 0.001 | 3 |
+| `/en/reset-password` | 99 | 100 | 100 | 66 | 0.9 s | 131 ms | 0.000 | 3 |
+| `/ar/admin` | 97 | 100 | 100 | 63 | 1.1 s | 209 ms | 0.000 | 3 |
+
+Summary: accessibility, best practices and SEO are 100 on every public page. Performance is ≥ 95 on 20 of 23 pages; the JED→LHR search (94), calculator (93) and flight details (90) fall below 95. On all three, LCP is ~1.1 s and CLS ≈ 0; the gap is Total Blocking Time from hydrating the shared Next.js/React runtime (~120 KB gzipped, loaded by every page), which grows with the size of the page's interactive tree.
 
 Notes:
 - SEO below 100 on `/profile`, `/admin` and `/reset-password` is deliberate: these private pages are excluded from indexing (`robots.txt` / `noindex`), which Lighthouse counts against SEO.
+- To lift the three pages above 95, the next step is to move more of their static markup into server components so less is hydrated (tracked in `ROADMAP.md`).
 - Scores were measured on a shared build container, where TBT varies ±100 ms between identical runs. Re-measure on the production domain after deploy; Cloudflare's edge usually lowers TTFB further.
 - Bugs found and fixed through these runs: the search results header and demo notice now render on the server (LCP 5.4 s → 1.1 s); a footer layout shift (CLS 0.15 → 0); `startTransition` for result rendering (TBT −50%); "anywhere" searches sending 5.4 MB of JSON (now 329 KB).
 

@@ -19,6 +19,7 @@ Search (multi-airport, region/country/anywhere, flexible windows up to 365 days,
 - Calendar: multi-month heatmap view and round-trip pairing.
 - Explore: map zoom/pan and filtering by month.
 - Admin: CSV export of usage; per-provider latency charts.
+- Performance: render more of the flight details, calculator and results views as server components to cut hydration time (Lighthouse mobile 90–94 on those three pages, ≥ 95 elsewhere).
 
 ## v1.2+
 - Additional licensed data sources through the provider interface (e.g. direct partnerships with programs).
