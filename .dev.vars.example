@@ -1,0 +1,29 @@
+# Copy to .dev.vars for local development (wrangler / next dev with OpenNext bindings).
+APP_ENV=development
+APP_URL=http://localhost:3000
+# Demo data is allowed ONLY when APP_ENV=development|test. It is always labelled as demo in the UI.
+DEMO_DATA=true
+SESSION_SECRET=change-me-to-a-long-random-string-at-least-32-chars
+ADMIN_EMAILS=you@example.com
+
+# Seats.aero Partner API (server-side only, never exposed to the browser)
+SEATS_AERO_API_KEY=
+SEATS_AERO_BASE_URL=https://seats.aero/partnerapi
+SEATS_AERO_DAILY_BUDGET=900
+# OAuth (only after Seats.aero approves your app)
+SEATS_AERO_OAUTH_CLIENT_ID=
+SEATS_AERO_OAUTH_CLIENT_SECRET=
+SEATS_AERO_OAUTH_AUTHORIZE_URL=
+SEATS_AERO_OAUTH_TOKEN_URL=
+
+# Notifications
+RESEND_API_KEY=
+EMAIL_FROM=MileSky <alerts@localhost>
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:you@example.com
+
+# MileSky AI (optional; a rule-based fallback is used without it)
+ANTHROPIC_API_KEY=
+# Claude model id used by the AI assistant (leave empty to use the built-in rule-based parser only)
+AI_MODEL=

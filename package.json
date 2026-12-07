@@ -1,0 +1,57 @@
+{
+  "name": "milesky",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MileSky — award flight search, alerts and miles tools. By Random Selection (RS).",
+  "author": "Random Selection (RS)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "data:airports": "node scripts/build-airports.mjs",
+    "data:worldmap": "node scripts/build-worldmap.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply milesky-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply milesky-db --remote",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@opennextjs/cloudflare": "^1.20.20",
+    "@playwright/test": "^1.63.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "airports-json": "^1.0.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.0",
+    "tailwindcss": "^4.3.5",
+    "topojson-client": "^3.1.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2",
+    "wrangler": "^4.171.1"
+  }
+}

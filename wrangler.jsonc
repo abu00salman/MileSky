@@ -1,0 +1,58 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "milesky",
+  // Custom entry: wraps the OpenNext fetch handler and adds cron + queue handlers.
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "milesky" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "milesky-db",
+      // Replace with the id printed by: wrangler d1 create milesky-db
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    // Replace ids with: wrangler kv namespace create CACHE / NEXT_INC_CACHE
+    { "binding": "CACHE", "id": "00000000000000000000000000000001" },
+    { "binding": "NEXT_INC_CACHE_KV", "id": "00000000000000000000000000000002" }
+  ],
+  "queues": {
+    "producers": [{ "binding": "RADAR_QUEUE", "queue": "milesky-radar" }],
+    "consumers": [
+      {
+        "queue": "milesky-radar",
+        "max_batch_size": 5,
+        "max_batch_timeout": 30,
+        "max_retries": 3,
+        "dead_letter_queue": "milesky-radar-dlq"
+      }
+    ]
+  },
+  "triggers": {
+    // */30: dispatch due Radar watches to the queue. 17 3 * * *: daily maintenance.
+    "crons": ["*/30 * * * *", "17 3 * * *"]
+  },
+  "vars": {
+    "APP_ENV": "production",
+    "APP_URL": "https://milesky.example.com",
+    "DEMO_DATA": "false",
+    "SEATS_AERO_BASE_URL": "https://seats.aero/partnerapi",
+    "SEATS_AERO_DAILY_BUDGET": "900",
+    "EMAIL_FROM": "MileSky <alerts@milesky.example.com>"
+  }
+  // Optional var AI_MODEL: Claude model id for the AI assistant (empty = rule-based parser only).
+  // Secrets (wrangler secret put ...): SEATS_AERO_API_KEY, SESSION_SECRET, RESEND_API_KEY,
+  // VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, ANTHROPIC_API_KEY, ADMIN_EMAILS,
+  // SEATS_AERO_OAUTH_CLIENT_ID, SEATS_AERO_OAUTH_CLIENT_SECRET
+}
