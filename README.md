@@ -106,7 +106,9 @@ All settings are environment variables. Copy `.env.example` / `.dev.vars.example
 
 ## Deploying to Cloudflare
 
-One-time setup (needs a Cloudflare account; `npx wrangler login` or `CLOUDFLARE_API_TOKEN`):
+**Quickest path (workers.dev, from GitHub):** add the repository secret `CLOUDFLARE_API_TOKEN` (an API Token from *My Profile → API Tokens → Create Token*, template "Edit Cloudflare Workers" plus **D1: Edit** and **Queues: Edit**; not the Global API Key). `.github/workflows/deploy-workers-dev.yml` then creates the D1 database, KV namespaces and queues (`scripts/cf-provision.mjs`), applies migrations, sets a random `SESSION_SECRET`, deploys to `https://milesky.<subdomain>.workers.dev` and checks `/api/v1/status`. Add the other secrets below with `wrangler secret put` when you have them.
+
+Manual one-time setup (needs a Cloudflare account; `npx wrangler login` or `CLOUDFLARE_API_TOKEN`):
 
 ```bash
 npx wrangler d1 create milesky-db                 # put the id in wrangler.jsonc → d1_databases

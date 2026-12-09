@@ -1,0 +1,82 @@
+name: Deploy to workers.dev
+
+# Publishes MileSky to https://milesky.<your-subdomain>.workers.dev.
+# Needs one repository secret: CLOUDFLARE_API_TOKEN (an API Token, not the Global API Key) with
+#   Workers Scripts: Edit, Workers KV Storage: Edit, D1: Edit, Queues: Edit, Account Settings: Read.
+# Optional: CLOUDFLARE_ACCOUNT_ID secret (needed only if the token can see several accounts).
+# Creates the D1 database, KV namespaces and queues on first run, applies migrations,
+# sets a random SESSION_SECRET if none exists, deploys, and checks /api/v1/status.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/sweet-cori-liyspm]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-workers-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+      WRANGLER_SEND_METRICS: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check for the Cloudflare token
+        id: ready
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::Add the CLOUDFLARE_API_TOKEN repository secret to deploy. Skipping."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm ci
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm test
+      - name: Create or find Cloudflare resources
+        if: steps.ready.outputs.ok == 'true'
+        run: node scripts/cf-provision.mjs
+      - name: Apply D1 migrations
+        if: steps.ready.outputs.ok == 'true'
+        run: npx wrangler d1 migrations apply milesky-db --remote
+      - name: Build and deploy
+        if: steps.ready.outputs.ok == 'true'
+        run: npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy
+      - name: Set SESSION_SECRET if missing
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          if npx wrangler secret list --format json | grep -q '"SESSION_SECRET"'; then
+            echo "SESSION_SECRET already set"
+          else
+            openssl rand -base64 48 | tr -d '\n' | npx wrangler secret put SESSION_SECRET
+          fi
+      - name: Smoke test
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /tmp/status.json -w '%{http_code}' "$APP_URL/api/v1/status" || true)
+            [ "$code" = "200" ] && break
+            sleep 10
+          done
+          head -c 600 /tmp/status.json; echo
+          [ "$code" = "200" ] || { echo "::error::$APP_URL/api/v1/status returned $code"; exit 1; }
+          curl -fsS -o /dev/null "$APP_URL/ar"
+          echo "### MileSky is live: $APP_URL/ar" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::MileSky is live at $APP_URL/ar"
