@@ -20,7 +20,7 @@ export const IconSpark = (p: P) => <Base {...p}><path d="M12 3v4M12 17v4M3 12h4M
 export const IconCalendar = (p: P) => <Base {...p}><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></Base>;
 export const IconUser = (p: P) => <Base {...p}><circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" /></Base>;
 export const IconPlane = (p: P) => <Base {...p}><path d="M10.5 13.5 3 11l1.5-1.5 8 .5 4-4.5c1-1 2.8-1.3 3.3-.8s.2 2.3-.8 3.3L14.5 12l.5 8-1.5 1.5-2.5-7.5L8 17l.5 2.5L7 21l-1.5-3.5L2 16l1.5-1.5 2.5.5z" /></Base>;
-export const IconSwap = (p: P) => <Base {...p}><path d="M7 7h11l-3-3M17 17H6l3 3" /></Base>;
+export const IconSwap = (p: P) => <Base {...p}><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4" /></Base>;
 export const IconShare = (p: P) => <Base {...p}><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6.5h14V13" /></Base>;
 export const IconBookmark = (p: P) => <Base {...p}><path d="M6 3.5h12V21l-6-4-6 4z" /></Base>;
 export const IconBell = (p: P) => <Base {...p}><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" /></Base>;
